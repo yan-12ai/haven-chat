@@ -1,122 +1,121 @@
-# Haven Chat
+<div align="center">
 
-**Live demo:** https://yan-12ai.github.io/haven-chat/
+# 🏠 Haven Chat
 
-A chat interface for **Haven**, a fictional AI assistant for renters and letting agents. It lets you search listings, book viewings, report repairs and ask tenancy questions.
+**A chat app for people renting homes in Pune. Ask it about flats, viewings, repairs or your rent agreement.**
 
-Built with **React 19, TypeScript, Vite and Tailwind CSS v4**. Replies stream in word by word, like a real LLM. A mock API is included so the app runs with no backend, and pointing it at a real server needs one environment variable.
+[![Live demo](https://img.shields.io/badge/Live_demo-open_the_app-0f766e?style=for-the-badge)](https://yan-12ai.github.io/haven-chat/)
+[![CI](https://github.com/yan-12ai/haven-chat/actions/workflows/ci.yml/badge.svg)](https://github.com/yan-12ai/haven-chat/actions/workflows/ci.yml)
+
+![React](https://img.shields.io/badge/React_19-20232A?style=flat-square&logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS_v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-6E9F18?style=flat-square&logo=vitest&logoColor=white)
+
+<img src="docs/screenshot.png" alt="Haven Chat showing flat listings and an answer about security deposits" width="850">
+
+</div>
+
+Haven is a made-up assistant, and this is the frontend for it. Replies stream in word by word, like a real chatbot. There's a mock API so it works without a backend, and you can point it at a real server with one environment variable.
+
+
+Tip: type `simulate error` in a message to see what happens when a reply fails. The first try breaks halfway and Try again fixes it.
 
 ## Features
 
-- **Streaming replies** with a typing indicator, a blinking caret, and a **Stop** button that cancels the request (`AbortController`)
-- **Every UI state handled:** empty (suggested prompts), pending, streaming, done, stopped, and **error with retry**
-- **Markdown replies:** lists, bold text, quotes and tables (tables scroll sideways on mobile). Raw HTML is never rendered (XSS-safe)
-- **Multiple conversations** in a sidebar grouped by date (Today / Yesterday / …), with delete. Saved to `localStorage`
-- **Responsive:** fixed sidebar on desktop, slide-in drawer on mobile and tablet, safe-area padding for phones with a notch
-- **Accessible:** semantic landmarks, labelled icon buttons, visible focus rings, Escape closes the drawer, screen-reader announcements when a reply finishes or fails, and `prefers-reduced-motion` support
-- **Polished details:**
-  - The textarea grows as you type.
-  - Enter sends; Shift+Enter adds a new line. Enter is ignored while a Japanese/Chinese input method is composing.
-  - A character counter appears near the limit.
-  - The list follows new messages only if you're already at the bottom, and shows a "jump to latest" button otherwise.
-  - Replies can be copied.
-- **Tested** with Vitest and React Testing Library. **CI** on GitHub Actions runs lint, type-check, tests and build, and every push to `main` deploys to GitHub Pages.
+- Replies stream in with a typing indicator, and a Stop button cancels them (`AbortController`)
+- Every state has its own UI: empty chat with suggested prompts, waiting, streaming, done, stopped, and error with retry
+- Replies support markdown (lists, bold, quotes, tables). HTML in a reply is shown as text, never run
+- Multiple conversations in a sidebar grouped by date (Today, Yesterday...), saved in `localStorage`, with delete
+- Works on mobile: the sidebar becomes a slide-in drawer, with padding for phones with a notch
+- Accessibility: labelled buttons, visible focus, Escape closes the drawer, screen readers hear when a reply finishes or fails, and animations turn off if you prefer reduced motion
+- Small details:
+  - the text box grows as you type
+  - Enter sends and Shift+Enter adds a new line (Enter is ignored while typing with a Japanese/Chinese keyboard)
+  - a character counter shows up near the limit
+  - the chat only auto-scrolls if you're already at the bottom, otherwise there's a "jump to latest" button
+  - replies can be copied
+- Tests with Vitest and React Testing Library, and GitHub Actions runs lint, type check, tests and build
 
-> **Demo tip:** include `simulate error` in a message to see the error state. The first attempt fails part-way through, and **Try again** recovers.
-
-## Getting started
+## How to run it
 
 ```bash
 npm install
 npm run dev        # http://localhost:5173
 ```
 
-| Script | What it does |
-| --- | --- |
-| `npm run dev` | Start the dev server with hot reload |
-| `npm run build` | Type-check and build for production into `dist/` |
-| `npm run preview` | Serve the production build locally |
-| `npm test` | Run the test suite once |
-| `npm run test:watch` | Re-run tests on save |
-| `npm run lint` | Lint with oxlint |
-| `npm run typecheck` | TypeScript only |
+Other scripts:
+
+```bash
+npm run build       # type check + production build into dist/
+npm run preview     # serve the production build
+npm test            # run the tests once
+npm run test:watch  # re-run tests when files change
+npm run lint        # oxlint
+npm run typecheck   # TypeScript only
+```
 
 ### Environment variables
 
 Copy `.env.example` to `.env.local`:
 
-| Variable | Purpose |
-| --- | --- |
-| `VITE_API_BASE_URL` | Chat backend URL. **Leave empty to use the mock API.** |
-| `VITE_MOCK_TOKEN_DELAY_MS` | Delay between streamed words in the mock (default 35 ms) |
+- `VITE_API_BASE_URL`: URL of the chat backend. Leave it empty to use the mock API
+- `VITE_MOCK_TOKEN_DELAY_MS`: delay between words in the mock (default 35 ms)
 
-Only `VITE_`-prefixed variables reach the browser, so never put secrets in them. All env access is centralised in `src/config.ts`.
+Only variables starting with `VITE_` reach the browser, so don't put secrets in them. They're all read in `src/config.ts`.
 
 ## Project structure
 
 ```
 src/
-├── App.tsx                  # Layout: sidebar / drawer + chat area
-├── config.ts                # Reads env variables in one place
-├── types.ts                 # Message, Conversation, MessageStatus
-├── state/
-│   ├── chatReducer.ts       # Pure reducer – every state change lives here
-│   └── ChatContext.tsx      # Provider: reducer + streaming + persistence
-├── services/
-│   ├── chatApi.ts           # streamReply() – the only thing the UI calls
-│   ├── mockApi.ts           # Fake backend that streams canned replies
-│   └── httpApi.ts           # Real backend over Server-Sent Events
-├── hooks/
-│   └── useStickToBottom.ts  # Smart auto-scroll
-├── components/
-│   ├── Sidebar.tsx  ChatHeader.tsx  EmptyState.tsx
-│   ├── MessageList.tsx  MessageBubble.tsx  Markdown.tsx
-│   ├── ChatInput.tsx  TypingIndicator.tsx
-│   └── ui/                  # IconButton, inline SVG icons
-└── index.css                # Tailwind + design tokens (@theme)
+  App.tsx                  layout: sidebar / drawer + chat
+  config.ts                reads the env variables
+  types.ts                 Message, Conversation, MessageStatus
+  state/
+    chatReducer.ts         reducer with every state change
+    ChatContext.tsx        provider: reducer + streaming + saving
+  services/
+    chatApi.ts             streamReply(), the only thing the UI calls
+    mockApi.ts             fake backend with canned replies
+    httpApi.ts             real backend over Server-Sent Events
+  hooks/
+    useStickToBottom.ts    auto-scroll
+  components/              Sidebar, ChatHeader, EmptyState, MessageList,
+                           MessageBubble, Markdown, ChatInput, TypingIndicator
+  index.css                Tailwind + design tokens (@theme)
 ```
 
-## Key technical decisions
+## How it works
 
-These are the decisions to be ready to explain.
+State is handled with `useReducer` and Context instead of a library like Redux. All the changes (add a message, add a word, set a status, retry) are in one reducer function, which is easy to test in `chatReducer.test.ts`. For an app this size Context is enough.
 
-**1. `useReducer` + Context instead of a state library.**
-Chat state has several related transitions: add a message, append a token, set a status, retry. A reducer keeps them all in one **pure function** that is easy to test (see `chatReducer.test.ts`). Context is enough at this size. Zustand or TanStack Query would be worth adding once there's real server data to cache.
+State and actions are in two separate contexts. Words arrive about every 35 ms, and components that only need actions (like the New chat button) use the actions context, which never changes, so they don't re-render while a reply streams.
 
-**2. State and actions are in two separate contexts.**
-Tokens arrive every ~35 ms. Components that only need actions, like the "New chat" button, subscribe to the actions context. Its value never changes, so they don't re-render while a reply streams.
+Each message has one `status` instead of several true/false flags: `pending -> streaming -> done | stopped | error`. That way it can't be "loading" and "error" at the same time, and each status shows exactly one thing in the UI.
 
-**3. A message has a status, not a set of booleans.**
-`pending → streaming → done | stopped | error`. One status field means impossible combinations can't happen, such as "loading and errored at the same time". Each status maps to exactly one UI: dots, caret, copy button, "Reply stopped", or error + retry.
+The UI doesn't know where replies come from. Components call `streamReply(history, { onToken, signal })`, and `config.ts` decides whether that goes to the mock or a real server. So I could build the whole UI before having a backend.
 
-**4. The UI never knows where replies come from.**
-Components call `streamReply(history, { onToken, signal })`. Whether that is the mock or a real server is decided in `config.ts`. This is the dependency-inversion idea: you can build and demo the UI before the backend exists.
+For streaming I used `fetch` with a `ReadableStream` instead of `EventSource`, because `EventSource` only does GET requests and can't send the conversation as JSON. Reading the stream myself also lets Stop cancel it with `AbortController`. Half-received events are kept in a buffer until the rest arrives.
 
-**5. `fetch` + `ReadableStream` for streaming, not `EventSource`.**
-`EventSource` only does GET and can't send a JSON body with the conversation. Reading the stream manually also lets the Stop button cancel it through `AbortController`. Incomplete SSE events are kept in a buffer until the rest arrives.
+`MessageBubble` and `Markdown` use `React.memo`, so only the message being streamed re-renders on each word. `localStorage` is only written when nothing is streaming, not on every word.
 
-**6. Rendering performance while streaming.**
-`MessageBubble` and `Markdown` are wrapped in `React.memo`, so only the message that is changing re-renders on each token. `localStorage` is written only when nothing is streaming, not on every token.
+`useStickToBottom` only follows new messages if you're near the bottom. If you scroll up to read, it leaves you there. It uses `useLayoutEffect` so the scroll happens before the screen paints and nothing flickers.
 
-**7. Smart scrolling.**
-`useStickToBottom` follows new content only if you are already near the bottom. If you scroll up to read, it leaves you there and shows a "jump to latest" button. It uses `useLayoutEffect` so the scroll happens before paint, with no flicker.
+For security, markdown is rendered without `rehype-raw`, so HTML in a reply is shown as text (there's a test for this). Links open with `rel="noopener noreferrer"` and I never use `dangerouslySetInnerHTML`.
 
-**8. Security.**
-`react-markdown` is used **without** `rehype-raw`, so HTML inside a reply is shown as text, never executed. A test checks this. Links open with `rel="noopener noreferrer"`. `dangerouslySetInnerHTML` is never used.
+All colours and border radii are defined once in `@theme` in `index.css`, and Tailwind v4 turns them into classes like `bg-surface` and `text-muted`.
 
-**9. Design tokens.**
-Every colour and radius is defined once in `@theme` in `index.css`. Tailwind v4 turns them into utilities like `bg-surface` and `text-muted`. Rebranding means editing one block.
+Some edge cases I handled:
+- reloading the page during a reply marks it as stopped instead of leaving a blinking cursor forever
+- retry rebuilds the history without the failed reply
+- New chat won't create a second empty chat
+- switching chats cancels the current reply
+- if `localStorage` fails (private mode, storage full) the app still works
 
-**10. Edge cases handled on purpose.**
-- Reloading mid-stream marks the reply as "stopped" (`reviveState`) instead of showing a caret forever.
-- Retry rebuilds the history without the failed reply.
-- "New chat" won't create a second empty chat.
-- Switching chats cancels the current stream.
-- `localStorage` failures (private mode, storage full) are caught, and the app keeps working.
+## Using a real backend
 
-## Connecting a real backend
-
-Set `VITE_API_BASE_URL`. The app will `POST {base}/chat` with `{ messages: [{ role, content }] }` and expects a `text/event-stream` response:
+Set `VITE_API_BASE_URL`. The app sends `POST {base}/chat` with `{ messages: [{ role, content }] }` and expects a `text/event-stream` response like:
 
 ```
 data: {"token":"Hello"}
@@ -124,13 +123,12 @@ data: {"token":" there"}
 data: [DONE]
 ```
 
-Errors can be sent as `data: {"error":"message"}` or as a non-2xx JSON response.
+Errors can be sent as `data: {"error":"message"}` or as a normal JSON error response.
 
-## Ideas to extend
+## Things I want to add
 
-- Dark mode (add a second set of token values under a `.dark` class)
-- Rename conversations; search the sidebar
-- Edit and resend a user message
-- Virtualise long conversations (e.g. `@tanstack/react-virtual`)
-- A Playwright end-to-end test for the full send → stream → stop flow
-- Run Lighthouse and fix whatever it flags
+- Dark mode
+- Rename and search conversations
+- Edit and resend a message
+- Virtual scrolling for very long chats
+- An end-to-end test with Playwright
